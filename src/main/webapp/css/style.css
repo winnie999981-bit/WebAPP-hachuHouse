@@ -1,0 +1,313 @@
+@charset "UTF-8";
+
+/* =========================================
+   1. 全局基础 (Global Base) - 性能优化版
+   ========================================= */
+body {
+    font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    color: #333;
+    margin: 0;
+    padding: 20px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    
+    /* 确保 body 至少有一屏高 */
+    min-height: 100vh;
+    /* 为虚拟元素提供定位基准 */
+    position: relative; 
+}
+
+/* --- 【核心黑科技】高性能固定背景 --- */
+body::before {
+    content: "";
+    position: fixed; /* 使用 position: fixed 代替 background-attachment */
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%;
+    z-index: -1; /* 把它放到最底层，不要挡住文字 */
+    
+    /* 背景图设置在这里 */
+    background-color: #f0f2f5; 
+    background-image: url('../images/background.jpg'); 
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    
+    /* 告诉浏览器这个层要独立渲染，启用硬件加速 */
+    will-change: transform; 
+}
+
+h1 { font-size: 1.6rem; margin-bottom: 15px; border-bottom: 2px solid #4CAF50; padding-bottom: 8px; }
+h2 { font-size: 1.3rem; margin-bottom: 10px; }
+h3 { font-size: 1.1rem; margin-bottom: 10px; }
+
+a { text-decoration: none; color: #008CBA; transition: 0.3s; }
+a:hover { color: #005f7f; }
+
+/* =========================================
+   2. 布局容器 (Layout) - 盒子感增强
+   ========================================= */
+.container {
+    width: 90%;
+    max-width: 1000px; /* 【核心】从1280改到1000，左右留白会很大 */
+    margin: 0 auto;
+}
+
+.container-narrow {
+    max-width: 500px; /* 登录页也变窄 */
+    margin: 50px auto;
+}
+
+/* 卡片通用样式 */
+.card, .filter-section, .chart-container, .login-container {
+    background: rgba(255, 255, 255, 0.92);
+    padding: 20px; /* 内边距缩小 */
+    border-radius: 8px; /* 圆角稍微变小，更商务 */
+    
+    /* 阴影稍微淡一点，因为有背景图了 */
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06); 
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.6); /* 边框也半透明 */
+}
+
+/* 注意：.header-info 已经移出这里，在文件底部单独定义 */
+
+/* =========================================
+   3. 表单与输入 (Forms) - 变薄
+   ========================================= */
+.form-group { margin-bottom: 15px; }
+
+label { font-weight: bold; font-size: 0.9rem; margin-bottom: 5px; display: block; color: #555; }
+
+/* 输入框大大瘦身 */
+input[type="text"], input[type="password"], 
+input[type="date"], input[type="number"], 
+textarea, select {
+    width: 100%;
+    padding: 8px 10px; /* 【核心】从12px改成8px，不再像手机版 */
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px; /* 字号也配合变小 */
+    box-sizing: border-box;
+}
+input:focus, select:focus { border-color: #4CAF50; outline: none; }
+
+/* =========================================
+   4. 按钮 (Buttons) - 低饱和度 & 稳重风格
+   ========================================= */
+.btn {
+    display: inline-block;
+    padding: 8px 16px; /* 适中的内边距 */
+    font-size: 13px;
+    
+    /* 【核心修改 1】保持 4px 圆角，不圆润，干练商务 */
+    border-radius: 4px; 
+    
+    border: none;
+    cursor: pointer;
+    color: white !important;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    
+    /* 基础阴影：非常淡，几乎贴合平面 */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    
+    /* 只过渡颜色和透明度，不移动位置 */
+    transition: opacity 0.2s, background-color 0.2s; 
+}
+
+/* 鼠标悬停效果：只是微微变透明一点点，位置纹丝不动 */
+.btn:hover {
+    /* 【核心修改 2】删除了 transform (上浮) */
+    opacity: 0.85; /* 微微变透，提示“可点击” */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15); /* 阴影稍微加深一点点即可 */
+}
+
+.btn-sm { padding: 5px 10px; font-size: 12px; } /* 表格里的小按钮 */
+
+/* --- 🎨 莫兰迪色系 (低饱和度 / Earthy Tones) --- */
+
+/* Primary (日誌/记录): 雾霾蓝 / 钢青色 */
+.btn-primary { background-color: #607d8b; } 
+
+/* Success (保存/新增): 抹茶绿 / 鼠尾草绿 */
+.btn-success { background-color: #66bb6a; } 
+
+/* Warning (编辑/更新): 焦糖色 / 姜黄色 */
+.btn-warning { background-color: #ffa726; } 
+
+/* Danger (删除/退出): 干玫瑰红 / 砖红 */
+.btn-danger  { background-color: #ef5350; } 
+
+/* Secondary (取消/返回): 暖灰色 */
+.btn-secondary { background-color: #90a4ae; }
+
+.btn-group { 
+    margin-top: 25px; 
+    text-align: center; 
+    display: flex; 
+    justify-content: center; 
+    gap: 15px; 
+}
+
+/* =========================================
+   5. 表格 (Tables) - 清爽化
+   ========================================= */
+table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 14px; }
+
+/* 表头不再用深色大色块，改用清爽的线条 */
+th {
+    border-bottom: 2px solid #4CAF50;
+    color: #2e7d32;
+    padding: 10px;
+    text-align: left;
+    font-weight: bold;
+    background-color: transparent; /* 去掉绿色背景 */
+}
+
+td {
+    border-bottom: 1px solid #eee;
+    padding: 10px;
+    vertical-align: middle;
+}
+tr:hover { background-color: #f9f9f9; }
+
+/* =========================================
+   6. 状态标签 & Logo (【重点修改区域】)
+   ========================================= */
+.status-tag { padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: normal; }
+
+/* 【修改】警示状态：统一使用柔和的红色 (用于下痢、脱皮不全) */
+.status-bad { 
+    color: #c62828;             /* 深红字 */
+    background-color: #ffebee;  /* 浅粉底 */
+    border: 1px solid #ffcdd2;  /* 浅红边框 */
+    padding: 2px 8px;           /* 确保内边距 */
+    border-radius: 4px;
+    font-weight: bold;
+    display: inline-block;      /* 防止文字换行太丑 */
+}
+
+/* 【新增】体重警告文字：只变红，不加框 (用于体重数字) */
+.text-alert {
+    color: #e53935;
+    font-weight: bold;
+}
+
+/* 原有的蓝色和紫色标签 (JSP逻辑修改后将不再使用它们，保持代码整洁) */
+.status-shed { color: #1565C0; background-color: #e3f2fd; border: 1px solid #bbdefb; }
+.status-cloudy { color: #6A1B9A; background-color: #f3e5f5; border: 1px solid #e1bee7; }
+
+.logo-login { display: block; max-width: 150px; margin: 0 auto 15px auto; }
+.logo-header { height: 40px; width: auto; margin-right: 10px; vertical-align: middle; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.header-brand { display: flex; align-items: center; }
+
+/* 筛选栏微调 */
+.filter-section { display: flex; align-items: center; gap: 10px;  padding: 15px; }
+.filter-section form { display: flex; align-items: center; gap: 8px; }
+
+
+/* =========================================
+   7. 登录与注册页专用 (Login & Register Center)
+   ========================================= */
+.login-container {
+    width: 90%;          
+    max-width: 400px;    
+    margin: 80px auto;   
+    text-align: center; 
+}
+
+.login-container h1 {
+    border-bottom: none;
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+}
+
+.login-container .form-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.logo-login {
+    margin-bottom: 10px;
+}
+
+/* =========================================
+   顶部导航 (Header) - 透明悬浮版
+   ========================================= */
+.header-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90%;
+    max-width: 1000px;
+    margin: 0 auto 20px auto; 
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    padding: 10px 5px;
+}
+
+.header-info h1, 
+.header-info span {
+    color: #333; 
+    text-shadow: 0 1px 3px rgba(255,255,255, 0.8);
+}
+
+/* =========================================
+   8. 日志列表专用样式 (Log List Utilities)
+   ========================================= */
+
+/* 体重下降的提示小字 */
+.weight-diff {
+    font-size: 0.8em;
+    margin-left: 4px; /* 和前面数字拉开点距离 */
+}
+
+/* 备注单元格：字小一点，颜色淡一点 */
+.cell-notes {
+    font-size: 0.9em;
+    color: #666;
+    line-height: 1.4;
+}
+
+/* 操作按钮单元格：居中 */
+.cell-actions {
+    text-align: center;
+}
+
+/* 如果之后还有其他列需要居中，可以复用这个 */
+.text-center {
+    text-align: center;
+}
+
+
+/* =========================================
+   9. 布局微调专用 (Layout Utilities)
+   ========================================= */
+
+/* 头部副标题 (灰色字 + 淡淡的白阴影) */
+.header-subtitle {
+    margin-top: 5px;
+    color: #666;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+}
+
+/* 表格专用卡片：去掉内边距，让表格撑满卡片 */
+.table-card {
+    padding: 0 !important; /* 强制覆盖默认卡片的 padding */
+    overflow: hidden;
+}
+
+/* 操作列的固定宽度 */
+.col-actions {
+    width: 150px;
+}
+
+/* 空状态提示 (当没有日志时显示) */
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+}
