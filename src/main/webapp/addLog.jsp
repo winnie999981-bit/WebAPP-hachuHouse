@@ -1,82 +1,155 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%
+    String error = (String) request.getAttribute("error");
+    // 防止 null 和特殊字符破坏 JS 结构
+    String jsErrorMsg = (error != null) ? error.replace("'", "\\'").replace("\n", " ") : "";
+%>
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>新しい記録の追加</title>
-    <link rel="stylesheet" type="text/css" href="css/style.css?v=5.7">
-    <script>
-        // 簡易バリデーション: 全て空欄の場合の送信を防ぐ
-        function validateForm() {
-            var weight = document.getElementsByName("weight")[0].value;
-            var food = document.getElementsByName("foodLog")[0].value;
-            var toilet = document.getElementsByName("toiletLog")[0].value; 
-            var shedding = document.getElementsByName("sheddingLog")[0].value; 
-            var notes = document.getElementsByName("notes")[0].value;
-
-            if (weight === "" && food === "" && notes === "" && toilet === "なし" && shedding === "なし") {
-                alert("日付以外の項目を少なくとも一つ入力してください。");
-                return false;
-            }
-            return true;
-        }
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新規登録 - はちゅハウス</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script crossorigin src="https://unpkg.com/dayjs@1/dayjs.min.js"></script>
+    <script crossorigin src="https://unpkg.com/antd@5/dist/antd.min.js"></script>
+    <script crossorigin src="https://unpkg.com/@ant-design/icons@5/dist/index.umd.js"></script>
+    <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="css/style_new.css">
 </head>
 <body>
+    <header class="app-header">
+        <a href="login.jsp" class="app-logo">
+            <img src="images/logo.png" alt="Logo">
+            はちゅハウス
+        </a>
+    </header>
 
-    <div class="container container-narrow card">
-        <h1>✏️ 新しい健康記録</h1>
+    <div id="root"></div>
 
-        <form action="addLog" method="post" onsubmit="return validateForm()">
-            <input type="hidden" name="petId" value="<%= request.getParameter("petId") %>">
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { Input, Button, Card, ConfigProvider, theme, Space, Typography, message } = antd;
+        const { UserOutlined, LockOutlined, UserAddOutlined } = window.icons; 
+        const { Title } = Typography;
 
-            <div class="form-group">
-                <label>日付:</label>
-                <input type="date" name="logDate" required value="<%= new java.sql.Date(System.currentTimeMillis()) %>">
-            </div>
+        const serverError = '<%= jsErrorMsg %>';
 
-            <div class="form-group">
-                <label>体重 (g):</label>
-                <input type="number" name="weight" step="0.01" placeholder="未計測の場合は空欄">
-            </div>
+        const RegisterApp = () => {
+            const [username, setUsername] = useState('');
+            const [password, setPassword] = useState('');
+            
+            const [messageApi, contextHolder] = message.useMessage();
 
-            <div class="form-group">
-                <label>食事内容:</label>
-                <input type="text" name="foodLog" placeholder="例: コオロギ 2匹">
-            </div>
+            useEffect(() => {
+                if (serverError) {
+                    messageApi.open({
+                        type: 'error',
+                        content: serverError,
+                    });
+                }
+            }, []);
 
-            <div class="form-group">
-                <label>排泄状況:</label>
-                <select name="toiletLog">
-                    <option value="なし">なし</option>
-                    <option value="普通">普通</option>
-                    <option value="尿酸のみ">尿酸のみ</option>
-                    <option value="下痢">下痢</option>
-                    <option value="未消化">未消化</option>
-                </select>
-            </div>
+            const handleRegister = () => {
+                if (!username || !password) {
+                    messageApi.open({
+                        type: 'warning',
+                        content: 'すべての項目を入力してください。', 
+                    });
+                    return;
+                }
 
-            <div class="form-group">
-                <label>脱皮:</label>
-                <select name="sheddingLog">
-                    <option value="なし">なし</option>
-                    <option value="白濁">白濁</option>
-                    <option value="あり (完全)">あり - 完全</option>
-                    <option value="あり (不全)">あり - 不全</option>
-                </select>
-            </div>
+                const hiddenForm = document.getElementById('hiddenRegisterForm');
+                document.getElementById('hiddenUsername').value = username;
+                document.getElementById('hiddenPassword').value = password;
+                hiddenForm.submit();
+            };
 
-            <div class="form-group">
-                <label>備考:</label>
-                <textarea name="notes" rows="4" placeholder="その他、気になったこと..."></textarea>
-            </div>
+            return (
+                <div className="login-page-container">
+                    {contextHolder}
+                    
+                    <Card 
+                        /* 🌟 视觉差别 1: 加上蓝色的顶部边框，一眼就能区分 */
+                        style={{ 
+                            width: 400, 
+                            boxShadow: '0 8px 24px rgba(0,0,0,0.12)', /* 阴影稍微重一点，更突出 */
+                            borderTop: '4px solid #1677ff' 
+                        }}
+                        bordered={false}
+                    >
+                        <Space direction="vertical" size="large" style={{ width: '100%' }}>
+                            <div style={{ textAlign: 'center', marginBottom: 10 }}>
+                                {/* 🌟 文案已修改 */}
+                                <Title level={3} style={{ margin: 0 }}>新規登録</Title>
+                                <span style={{ color: '#888' }}>ペットの健康管理を始めましょう</span>
+                            </div>
 
-            <div class="btn-group">
-                <a href="logList?petId=<%= request.getParameter("petId") %>" class="btn btn-secondary">キャンセル</a>
-                <button type="submit" class="btn btn-success">保存</button>
-            </div>
-        </form>
-    </div>
+                            <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+                                <Input 
+                                    size="large"
+                                    placeholder="ユーザー名"
+                                    prefix={<UserOutlined style={{ color: 'rgba(0,0,0,.25)' }} />}
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                />
+                                <Input.Password
+                                    size="large"
+                                    placeholder="パスワード"
+                                    prefix={<LockOutlined style={{ color: 'rgba(0,0,0,.25)' }} />}
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    onPressEnter={handleRegister}
+                                />
+                            </Space>
 
+                            <Button 
+                                type="primary" 
+                                block 
+                                size="large" 
+                                icon={<UserAddOutlined />}
+                                onClick={handleRegister}
+                                className="login-form-button"
+                            >
+                                {/* 🌟 按钮文案也统一 */}
+                                新規登録
+                            </Button>
+
+                            <div style={{ textAlign: 'center', marginTop: 10 }}>
+                                すでにアカウントをお持ちですか？ <br/>
+                                <a href="login.jsp" style={{ color: '#1677ff', fontWeight: 'bold' }}>ログインはこちら</a>
+                            </div>
+                        </Space>
+                    </Card>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(
+            <ConfigProvider
+                theme={{
+                    token: { 
+                        /* 🌟 视觉差别 2: 
+                           这里使用了 Ant Design 标志性的蓝色 (#1677ff)
+                           与登录页的绿色形成鲜明对比，
+                           用户一看蓝色就知道是"填表/新建"状态。
+                        */
+                        colorPrimary: '#1677ff', 
+                        borderRadius: 6 
+                    },
+                }}
+            >
+                <RegisterApp />
+            </ConfigProvider>
+        );
+    </script>
+
+    <form id="hiddenRegisterForm" action="register" method="post" style="display: none;">
+        <input type="hidden" id="hiddenUsername" name="username">
+        <input type="hidden" id="hiddenPassword" name="password">
+    </form>
 </body>
 </html>

@@ -1,37 +1,155 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%
+    String error = (String) request.getAttribute("error");
+    // 防止 null 和特殊字符破坏 JS 结构
+    String jsErrorMsg = (error != null) ? error.replace("'", "\\'").replace("\n", " ") : "";
+%>
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>新規登録 - はちゅハウス</title>
-    <link rel="stylesheet" type="text/css" href="css/style.css?v=2.10">
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script crossorigin src="https://unpkg.com/dayjs@1/dayjs.min.js"></script>
+    <script crossorigin src="https://unpkg.com/antd@5/dist/antd.min.js"></script>
+    <script crossorigin src="https://unpkg.com/@ant-design/icons@5/dist/index.umd.js"></script>
+    <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="css/style_new.css">
 </head>
 <body>
-    <div class="login-container card">
-        <h1>新規登録</h1>
-        <p>ペットの健康管理を始めましょう</p>
-        
-        <% String error = (String) request.getAttribute("error"); %>
-        <% if (error != null) { %>
-            <div class="status-bad" style="margin-bottom: 15px; text-align: left;">
-                <%= error %>
-            </div>
-        <% } %>
+    <header class="app-header">
+        <a href="login.jsp" class="app-logo">
+            <img src="images/logo.png" alt="Logo">
+            はちゅハウス
+        </a>
+    </header>
 
-        <form action="register" method="post">
-            <div class="form-group">
-                <input type="text" name="username" placeholder="ユーザー名" required>
-            </div>
-            <div class="form-group">
-                <input type="password" name="password" placeholder="パスワード" required>
-            </div>
-            <button type="submit" class="btn btn-primary" style="width: 100%;">アカウント作成</button>
-        </form>
+    <div id="root"></div>
 
-        <div style="margin-top: 20px; font-size: 14px;">
-            すでにアカウントをお持ちですか？<br>
-            <a href="login.jsp" style="font-weight: bold;">ログインはこちら</a>
-        </div>
-    </div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { Input, Button, Card, ConfigProvider, theme, Space, Typography, message } = antd;
+        const { UserOutlined, LockOutlined, UserAddOutlined } = window.icons; 
+        const { Title } = Typography;
+
+        const serverError = '<%= jsErrorMsg %>';
+
+        const RegisterApp = () => {
+            const [username, setUsername] = useState('');
+            const [password, setPassword] = useState('');
+            
+            const [messageApi, contextHolder] = message.useMessage();
+
+            useEffect(() => {
+                if (serverError) {
+                    messageApi.open({
+                        type: 'error',
+                        content: serverError,
+                    });
+                }
+            }, []);
+
+            const handleRegister = () => {
+                if (!username || !password) {
+                    messageApi.open({
+                        type: 'warning',
+                        content: 'すべての項目を入力してください。', 
+                    });
+                    return;
+                }
+
+                const hiddenForm = document.getElementById('hiddenRegisterForm');
+                document.getElementById('hiddenUsername').value = username;
+                document.getElementById('hiddenPassword').value = password;
+                hiddenForm.submit();
+            };
+
+            return (
+                <div className="login-page-container">
+                    {contextHolder}
+                    
+                    <Card 
+                        /* 🌟 视觉差别 1: 加上蓝色的顶部边框，一眼就能区分 */
+                        style={{ 
+                            width: 400, 
+                            boxShadow: '0 8px 24px rgba(0,0,0,0.12)', /* 阴影稍微重一点，更突出 */
+                            borderTop: '4px solid #1677ff' 
+                        }}
+                        bordered={false}
+                    >
+                        <Space direction="vertical" size="large" style={{ width: '100%' }}>
+                            <div style={{ textAlign: 'center', marginBottom: 10 }}>
+                                {/* 🌟 文案已修改 */}
+                                <Title level={3} style={{ margin: 0 }}>新規登録</Title>
+                                <span style={{ color: '#888' }}>ペットの健康管理を始めましょう</span>
+                            </div>
+
+                            <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+                                <Input 
+                                    size="large"
+                                    placeholder="ユーザー名"
+                                    prefix={<UserOutlined style={{ color: 'rgba(0,0,0,.25)' }} />}
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                />
+                                <Input.Password
+                                    size="large"
+                                    placeholder="パスワード"
+                                    prefix={<LockOutlined style={{ color: 'rgba(0,0,0,.25)' }} />}
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    onPressEnter={handleRegister}
+                                />
+                            </Space>
+
+                            <Button 
+                                type="primary" 
+                                block 
+                                size="large" 
+                                icon={<UserAddOutlined />}
+                                onClick={handleRegister}
+                                className="login-form-button"
+                            >
+                                {/* 🌟 按钮文案也统一 */}
+                                新規登録
+                            </Button>
+
+                            <div style={{ textAlign: 'center', marginTop: 10 }}>
+                                すでにアカウントをお持ちですか？ <br/>
+                                <a href="login.jsp" style={{ color: '#1677ff', fontWeight: 'bold' }}>ログインはこちら</a>
+                            </div>
+                        </Space>
+                    </Card>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(
+            <ConfigProvider
+                theme={{
+                    token: { 
+                        /* 🌟 视觉差别 2: 
+                           这里使用了 Ant Design 标志性的蓝色 (#1677ff)
+                           与登录页的绿色形成鲜明对比，
+                           用户一看蓝色就知道是"填表/新建"状态。
+                        */
+                        colorPrimary: '#1677ff', 
+                        borderRadius: 6 
+                    },
+                }}
+            >
+                <RegisterApp />
+            </ConfigProvider>
+        );
+    </script>
+
+    <form id="hiddenRegisterForm" action="register" method="post" style="display: none;">
+        <input type="hidden" id="hiddenUsername" name="username">
+        <input type="hidden" id="hiddenPassword" name="password">
+    </form>
 </body>
 </html>
