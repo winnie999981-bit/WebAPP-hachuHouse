@@ -3,11 +3,10 @@
 <%@ page import="com.geckolog.model.Pet" %>
 <%@ page import="com.geckolog.model.User" %>
 <%
-    // --- 1. Java 后端逻辑 ---
+    // --- Java 后端逻辑 ---
     User user = (User) session.getAttribute("user");
     List<Pet> petList = (List<Pet>) request.getAttribute("petList");
     
-    // 安全检查：如果没有登录，踢回登录页
     if (user == null) {
         response.sendRedirect("login.jsp");
         return;
@@ -30,46 +29,56 @@
     <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     
     <link rel="stylesheet" href="css/style_new.css">
+    
+    <style>
+        .pet-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px; 
+        }
+        /* 搜索框样式微调 */
+        .search-bar {
+            width: 250px;
+            transition: all 0.3s;
+        }
+        .search-bar:focus-within {
+            width: 300px; /* 聚焦时变长一点点，增加交互感 */
+        }
+    </style>
 </head>
 <body>
-    <header class="app-header" style="justify-content: space-between;">
-        <a href="petList" class="app-logo">
-            <img src="images/logo.png" alt="Logo">
-            はちゅハウス
-        </a>
-        <div>
-            <a href="logout" style="color: #666; font-size: 14px;">ログアウト</a>
-        </div>
-    </header>
-
     <div id="root"></div>
 
     <script type="text/babel">
-        const { Card, Button, Typography, Row, Col, Empty, Tag, Modal, Space, Tooltip, theme, ConfigProvider, message } = antd;
-        const { PlusOutlined, EditOutlined, ReadOutlined, DeleteOutlined, UserOutlined } = window.icons;
-        const { Title, Paragraph, Text } = Typography;
+        const { useState } = React; // 引入 useState 用于管理搜索状态
+        const { Table, Button, Typography, Space, Tooltip, theme, ConfigProvider, Modal, Avatar, Layout, Input } = antd;
+        const { 
+            PlusOutlined, EditOutlined, ReadOutlined, DeleteOutlined, 
+            UserOutlined, SettingOutlined, LogoutOutlined, SearchOutlined 
+        } = window.icons;
+        
+        const { Title, Text } = Typography;
+        const { Header, Content } = Layout;
 
         // =================================================================
-        // 🌟 核心修复区域：数据桥梁 (The Bridge)
-        // 这里把 Java 的 List 转换成 JavaScript 的 Array
+        // 🌟 核心数据桥梁 (The Bridge) 
         // =================================================================
+        const currentUser = "<%= username %>";
+        
         const petData = [
         <% 
         if (petList != null) {
             for (int i = 0; i < petList.size(); i++) {
                 Pet pet = petList.get(i);
-                
-                // 处理潜在的 null 值，防止 JS 报错
                 String pName = (pet.getName() != null) ? pet.getName() : "名無し";
                 String pNotes = (pet.getNotes() != null) ? pet.getNotes().replace("\n", " ").replace("\"", "\\\"").replace("'", "\\'") : "";
                 String pBirthday = (pet.getBirthday() != null) ? pet.getBirthday().toString() : "";
-                // 确保图片路径正确
                 String pImage = "images/default.png"; 
-                // int 类型的 ID 不需要加引号
                 int pId = pet.getId();
         %>
             {
-                id: <%= pId %>,   /* 这里直接输出数字，例如 id: 5, */
+                key: <%= pId %>,
+                id: <%= pId %>,
                 name: "<%= pName %>",
                 birthday: "<%= pBirthday %>",
                 notes: "<%= pNotes %>",
@@ -81,110 +90,185 @@
         %>
         ];
 
-        // 🛠️ 调试代码：请按 F12 打开控制台查看这里输出了什么
-        console.log("=== 调试信息：接收到的宠物数据 ===", petData);
-
         // =================================================================
-        // React 组件区域
+        // React 组件
         // =================================================================
         const PetListApp = () => {
             const { token } = theme.useToken();
+            const [searchText, setSearchText] = useState(''); // 🔎 搜索状态
 
-            // 删除确认逻辑
-            const handleDeleteClick = (e, petId, petName) => {
-                // 阻止链接的默认跳转行为，先弹出确认框
-                e.preventDefault(); 
-                
+            // 1. 删除逻辑 (修复名字显示)
+            const handleDelete = (petId, petName) => {
                 Modal.confirm({
                     title: '削除の確認',
-                    content: `本当に「${petName}」を削除しますか？`,
+                    // 这里的 content 现在应该能正确读取到传进来的 petName
+                    content: (
+                        <div>
+                           本当に「<span style={{fontWeight: 'bold', color: '#ff4d4f'}}>{petName}</span>」を削除しますか？<br/>
+                           <span style={{fontSize: '12px', color: '#999'}}>この操作は取り消せません。</span>
+                        </div>
+                    ),
                     okText: '削除',
                     okType: 'danger',
                     cancelText: 'キャンセル',
                     onOk() {
-                        // 确认后，手动跳转到删除 Servlet
                         window.location.href = 'deletePet?id=' + petId;
                     },
                 });
             };
 
-            return (
-                <div style={{ paddingTop: 80, paddingBottom: 50, maxWidth: 1200, margin: '0 auto', paddingLeft: 20, paddingRight: 20 }}>
-                    
-                    <div style={{ marginBottom: 30, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Title level={2} style={{ margin: 0 }}>
-                            うちの子リスト
-                            <Tag color="blue" style={{ marginLeft: 10 }}>{petData.length}匹</Tag>
-                        </Title>
-                        <Button type="primary" size="large" icon={<PlusOutlined />} href="addPet.jsp">
-                            新規追加
-                        </Button>
-                    </div>
+            // 2. 搜索逻辑 (核心过滤)
+            // 根据输入的文字，过滤 petData 数组
+            const filteredData = petData.filter(pet => {
+                if (!searchText) return true; // 没搜东西就显示全部
+                // 将名字转为小写比较，实现模糊搜索
+                return pet.name.toLowerCase().includes(searchText.toLowerCase());
+            });
 
-                    {petData.length > 0 ? (
-                        <Row gutter={[24, 24]}>
-                            {petData.map(pet => (
-                                <Col xs={24} sm={12} md={8} lg={6} key={pet.id}>
-                                    <Card
-                                        hoverable
-                                        cover={
-                                            <div style={{ height: 180, overflow: 'hidden', background: '#f5f5f5', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                                                <img alt={pet.name} src={pet.image} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                            </div>
-                                        }
-                                        /* 🌟 这里是跳转链接的生成逻辑 */
-                                        actions={[
-                                            <Tooltip title="健康日誌">
-                                                {/* 注意：这里使用了字符串拼接 'logList?petId=' + pet.id */}
-                                                <a href={'logList?petId=' + pet.id} style={{ display: 'block', color: token.colorPrimary }}>
-                                                    <ReadOutlined style={{ fontSize: 20 }} />
-                                                </a>
-                                            </Tooltip>,
-                                            <Tooltip title="編集">
-                                                <a href={'editPet?id=' + pet.id} style={{ display: 'block', color: '#faad14' }}>
-                                                    <EditOutlined style={{ fontSize: 20 }} />
-                                                </a>
-                                            </Tooltip>,
-                                            <Tooltip title="削除">
-                                                <a href="#" onClick={(e) => handleDeleteClick(e, pet.id, pet.name)} style={{ display: 'block', color: '#ff4d4f' }}>
-                                                    <DeleteOutlined style={{ fontSize: 20 }} />
-                                                </a>
-                                            </Tooltip>,
-                                        ]}
-                                    >
-                                        <Card.Meta
-                                            title={
-                                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                                    <span>{pet.name}</span>
-                                                    {/* 🛠️ 调试显示：如果这里看不到 ID，说明数据源有问题 */}
-                                                    <Text type="secondary" style={{ fontSize: 10 }}>ID: {pet.id}</Text>
-                                                </div>
-                                            }
-                                            description={
-                                                <div>
-                                                    <div>🎂 {pet.birthday || "---"}</div>
-                                                    <Paragraph ellipsis={{ rows: 2 }} type="secondary" style={{ fontSize: 12, marginTop: 5 }}>
-                                                        {pet.notes || "メモなし"}
-                                                    </Paragraph>
-                                                </div>
-                                            }
-                                        />
-                                    </Card>
-                                </Col>
-                            ))}
-                        </Row>
-                    ) : (
-                        <Empty description="まだペットがいません" style={{ marginTop: 50 }}>
-                            <Button type="primary" href="addPet.jsp">追加する</Button>
-                        </Empty>
-                    )}
-                </div>
+            // 3. 表格列定义
+            const columns = [
+                {
+                    title: '', 
+                    dataIndex: 'image',
+                    key: 'avatar',
+                    width: 60,
+                    render: (text, record) => (
+                        <Avatar 
+                            size="large" 
+                            src={record.image} 
+                            icon={<UserOutlined />} 
+                            style={{ backgroundColor: '#fde3cf', color: '#f56a00' }}
+                        />
+                    ),
+                },
+                {
+                    title: '名前',
+                    dataIndex: 'name',
+                    key: 'name',
+                    render: (text) => <span style={{ fontWeight: 'bold', fontSize: '15px' }}>{text}</span>,
+                },
+                {
+                    title: '誕生日 / お迎え日',
+                    dataIndex: 'birthday',
+                    key: 'birthday',
+                    render: (text) => text || <Text type="secondary">-</Text>,
+                },
+                {
+                    title: 'メモ',
+                    dataIndex: 'notes',
+                    key: 'notes',
+                    responsive: ['md'],
+                    render: (text) => <Text type="secondary" ellipsis={{ tooltip: true }} style={{ maxWidth: 200 }}>{text}</Text>,
+                },
+                {
+                    title: '操作',
+                    key: 'action',
+                    width: 150,
+                    render: (_, record) => (
+                        <Space size="middle">
+                            <Tooltip title="健康日誌">
+                                <a href={'logList?petId=' + record.id} style={{ color: token.colorPrimary }}>
+                                    <ReadOutlined style={{ fontSize: '18px' }} />
+                                </a>
+                            </Tooltip>
+                            <Tooltip title="編集">
+                                <a href={'editPet?id=' + record.id} style={{ color: '#faad14' }}>
+                                    <EditOutlined style={{ fontSize: '18px' }} />
+                                </a>
+                            </Tooltip>
+                            <Tooltip title="削除">
+                                {/* 将整个 record 对象的数据传给删除函数，确保拿到名字 */}
+                                <a onClick={() => handleDelete(record.id, record.name)} style={{ color: '#ff4d4f' }}>
+                                    <DeleteOutlined style={{ fontSize: '18px' }} />
+                                </a>
+                            </Tooltip>
+                        </Space>
+                    ),
+                },
+            ];
+
+            return (
+                <Layout style={{ minHeight: '100vh', background: 'transparent' }}>
+                    {/* Header */}
+                    <Header style={{ 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        justifyContent: 'space-between',
+                        background: 'rgba(255, 255, 255, 0.85)', 
+                        backdropFilter: 'blur(8px)',
+                        padding: '0 24px',
+                        position: 'fixed', width: '100%', zIndex: 10,
+                        borderBottom: '1px solid rgba(0,0,0,0.05)',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+                    }}>
+                        <a href="petList" style={{ display: 'flex', alignItems: 'center', color: '#333', fontSize: '18px', fontWeight: 'bold', textDecoration: 'none' }}>
+                            <img src="images/logo.png" alt="Logo" style={{ height: 32, marginRight: 10 }} />
+                            はちゅハウス
+                        </a>
+                        <Space size="large">
+                            <span style={{ fontWeight: 500 }}>
+                                <UserOutlined style={{ marginRight: 5 }} />
+                                {currentUser}
+                            </span>
+                            <Tooltip title="アカウント設定">
+                                <Button shape="circle" icon={<SettingOutlined />} href="settings.jsp" />
+                            </Tooltip>
+                            <Tooltip title="ログアウト">
+                                <Button shape="circle" danger icon={<LogoutOutlined />} href="logout" />
+                            </Tooltip>
+                        </Space>
+                    </Header>
+
+                    {/* Content */}
+                    <Content style={{ padding: '100px 20px 50px', maxWidth: '1000px', width: '100%', margin: '0 auto' }}>
+                        
+                        {/* 🌟 顶部工具栏：标题 + 搜索 + 新增按钮 */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 15 }}>
+                            <Title level={2} style={{ margin: 0 }}>うちの子一覧</Title>
+                            
+                            <Space size="middle">
+                                {/* 🔎 搜索框 (Filled 样式) */}
+                                <Input.Search 
+                                    placeholder="名前で検索..." 
+                                    variant="filled"
+                                    allowClear 
+                                    onChange={(e) => setSearchText(e.target.value)} // 实时搜索
+                                    className="search-bar"
+                                />
+                                
+                                <Button 
+                                    type="primary" 
+                                    size="large" 
+                                    icon={<PlusOutlined />} 
+                                    href="addPet.jsp"
+                                    style={{ borderRadius: 6, paddingLeft: 20, paddingRight: 20 }}
+                                >
+                                    新しい家族
+                                </Button>
+                            </Space>
+                        </div>
+
+                        {/* Table */}
+                        <Table 
+                            columns={columns} 
+                            dataSource={filteredData}  /* 🌟 使用过滤后的数据 */
+                            pagination={{ pageSize: 10 }} /* 🌟 自动分页：每页10条 */
+                            style={{ 
+                                background: '#fff', 
+                                borderRadius: 8, 
+                                overflow: 'hidden',
+                                boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
+                            }}
+                            locale={{ emptyText: 'データがありません' }}
+                        />
+                    </Content>
+                </Layout>
             );
         };
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(
-            <ConfigProvider theme={{ token: { colorPrimary: '#52c41a', borderRadius: 8 } }}>
+            <ConfigProvider theme={{ token: { colorPrimary: '#52c41a', borderRadius: 6 } }}>
                 <PetListApp />
             </ConfigProvider>
         );
