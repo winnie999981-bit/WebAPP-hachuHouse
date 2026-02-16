@@ -1,51 +1,41 @@
-/* style_new.css - Ant Design v5 全局样式 (修复滚动条 & 调整透明度) */
+/* style_new.css - Ant Design v5 全局样式 */
 
-/* === 🌟 核心修复 1：魔法代码 === */
-/* 让 padding 不会撑大盒子，彻底消灭不必要的滚动条 */
+/* === 基礎設定 === */
 *, *::before, *::after {
     box-sizing: border-box;
 }
 
-/* 1. 基础重置 & 背景设置 */
 body {
     margin: 0;
     padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    
-    /* === 🌟 背景图片 === */
+    /* 背景設定：固定背景で高級感を出す */
     background-image: url('../images/background.jpg'); 
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
     background-repeat: no-repeat;
-    
-    /* 防止 body 本身产生溢出 */
+    background-color: #f0f2f5; /* 画像がない場合のフォールバック色 */
     overflow-x: hidden;
+    min-height: 100vh;
 }
 
-/* 2. 顶部导航栏 (Header) - 透明度调整 */
+/* === ヘッダー (共通) === */
 .app-header {
-    /* === 🌟 核心修复 2：调低不透明度 === */
-    /* 从 0.95 改为 0.7，现在应该能明显看到背景透上来了 */
-    /* 如果觉得太透看不清字，可以改成 0.8 */
-    background-color: rgba(255, 255, 255, 0.7);
-    
+    background-color: rgba(255, 255, 255, 0.85); /* 少し不透明度を上げて読みやすく */
+    backdrop-filter: blur(8px); /* すりガラス効果 */
     height: 64px;
-    padding: 0 50px;
-    
-    /* 底部边框也改淡一点，配合透明度 */
-    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
-    box-shadow: none; /* 去掉阴影，让它更像悬浮在背景上 */
-    
+    padding: 0 24px; /* モバイル対応のため少し狭く */
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     display: flex;
     align-items: center;
     position: fixed;
     width: 100%;
     top: 0;
     z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
-/* Logo 区域 */
 .app-header .app-logo {
     display: flex;
     align-items: center;
@@ -53,31 +43,23 @@ body {
     font-weight: bold;
     color: #333;
     text-decoration: none;
-    /* 给文字加一点点白边，防止背景太花看不清字 */
-    text-shadow: 0 0 2px rgba(255, 255, 255, 0.8);
 }
 
 .app-logo img {
-    height: 40px;
+    height: 36px;
     margin-right: 12px;
 }
 
-/* 3. 登录/注册页面的居中容器 */
+/* === ログイン/登録ページ用コンテナ === */
 .login-page-container {
-    /* 确保占满一屏 */
     min-height: 100vh;
     width: 100%;
-    
     display: flex;
     justify-content: center;
     align-items: center;
-    
-    /* 这里因为有了第一行的 box-sizing: border-box */
-    /* 这个 padding 不会再导致滚动条了 */
-    padding-top: 64px; 
+    padding-top: 64px;
 }
 
-/* 4. 按钮微调 */
 .login-form-button {
     height: 40px;
     font-size: 16px;
