@@ -1,7 +1,7 @@
 @charset "UTF-8";
 
 /* =========================================
-   1. 全局基础 (Global Base) - 性能优化版
+   1. 基本設定 (Global Base)
    ========================================= */
 body {
     font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
@@ -11,30 +11,30 @@ body {
     font-size: 14px;
     line-height: 1.5;
     
-    /* 确保 body 至少有一屏高 */
+    /* Bodyの高さを画面全体に確保 */
     min-height: 100vh;
-    /* 为虚拟元素提供定位基准 */
+    /* 擬似要素の配置基準とする */
     position: relative; 
 }
 
-/* --- 【核心黑科技】高性能固定背景 --- */
+/* --- 固定背景の設定 --- */
 body::before {
     content: "";
-    position: fixed; /* 使用 position: fixed 代替 background-attachment */
+    position: fixed; /* background-attachmentの代わりにposition: fixedを使用 */
     top: 0; 
     left: 0; 
     width: 100%; 
     height: 100%;
-    z-index: -1; /* 把它放到最底层，不要挡住文字 */
+    z-index: -1; /* 最背面に配置し、コンテンツと重ならないようにする */
     
-    /* 背景图设置在这里 */
+    /* 背景画像の設定 */
     background-color: #f0f2f5; 
     background-image: url('../images/background.jpg'); 
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     
-    /* 告诉浏览器这个层要独立渲染，启用硬件加速 */
+    /* ハードウェアアクセラレーションを有効化 */
     will-change: transform; 
 }
 
@@ -46,62 +46,62 @@ a { text-decoration: none; color: #008CBA; transition: 0.3s; }
 a:hover { color: #005f7f; }
 
 /* =========================================
-   2. 布局容器 (Layout) - 盒子感增强
+   2. レイアウト (Layout)
    ========================================= */
 .container {
     width: 90%;
-    max-width: 1000px; /* 【核心】从1280改到1000，左右留白会很大 */
+    max-width: 1000px; /* コンテナ幅を1000pxに設定し、左右の余白を確保 */
     margin: 0 auto;
 }
 
 .container-narrow {
-    max-width: 500px; /* 登录页也变窄 */
+    max-width: 500px; /* ログインページ用の幅狭コンテナ */
     margin: 50px auto;
 }
 
-/* 卡片通用样式 */
+/* カードコンポーネントの共通スタイル */
 .card, .filter-section, .chart-container, .login-container {
     background: rgba(255, 255, 255, 0.92);
-    padding: 20px; /* 内边距缩小 */
-    border-radius: 8px; /* 圆角稍微变小，更商务 */
+    padding: 20px; /* パディングを調整 */
+    border-radius: 8px; /* 角丸を小さく設定 */
     
-    /* 阴影稍微淡一点，因为有背景图了 */
+    /* 背景画像に合わせて影を薄く調整 */
     box-shadow: 0 4px 20px rgba(0,0,0,0.06); 
     margin-bottom: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.6); /* 边框也半透明 */
+    border: 1px solid rgba(255, 255, 255, 0.6); /* 半透明のボーダー */
 }
 
-/* 注意：.header-info 已经移出这里，在文件底部单独定义 */
+/* Note: .header-info はファイル下部で定義 */
 
 /* =========================================
-   3. 表单与输入 (Forms) - 变薄
+   3. フォーム (Forms)
    ========================================= */
 .form-group { margin-bottom: 15px; }
 
 label { font-weight: bold; font-size: 0.9rem; margin-bottom: 5px; display: block; color: #555; }
 
-/* 输入框大大瘦身 */
+/* 入力フィールドのスタイル */
 input[type="text"], input[type="password"], 
 input[type="date"], input[type="number"], 
 textarea, select {
     width: 100%;
-    padding: 8px 10px; /* 【核心】从12px改成8px，不再像手机版 */
+    padding: 8px 10px; /* パディングを8pxに縮小し、PC向けに最適化 */
     border: 1px solid #ccc;
     border-radius: 4px;
-    font-size: 14px; /* 字号也配合变小 */
+    font-size: 14px; /* フォントサイズを調整 */
     box-sizing: border-box;
 }
 input:focus, select:focus { border-color: #4CAF50; outline: none; }
 
 /* =========================================
-   4. 按钮 (Buttons) - 低饱和度 & 稳重风格
+   4. ボタン (Buttons)
    ========================================= */
 .btn {
     display: inline-block;
-    padding: 8px 16px; /* 适中的内边距 */
+    padding: 8px 16px; /* パディングの設定 */
     font-size: 13px;
     
-    /* 【核心修改 1】保持 4px 圆角，不圆润，干练商务 */
+    /* 角丸を4pxに設定 */
     border-radius: 4px; 
     
     border: none;
@@ -110,37 +110,37 @@ input:focus, select:focus { border-color: #4CAF50; outline: none; }
     font-weight: bold;
     letter-spacing: 0.5px;
     
-    /* 基础阴影：非常淡，几乎贴合平面 */
+    /* 影の設定（フラットデザイン） */
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     
-    /* 只过渡颜色和透明度，不移动位置 */
+    /* 色と透明度のアニメーション設定 */
     transition: opacity 0.2s, background-color 0.2s; 
 }
 
-/* 鼠标悬停效果：只是微微变透明一点点，位置纹丝不动 */
+/* ホバー時のスタイル */
 .btn:hover {
-    /* 【核心修改 2】删除了 transform (上浮) */
-    opacity: 0.85; /* 微微变透，提示“可点击” */
-    box-shadow: 0 2px 4px rgba(0,0,0,0.15); /* 阴影稍微加深一点点即可 */
+    /* transformプロパティを削除 */
+    opacity: 0.85; /* 透明度を下げてクリック可能であることを示す */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15); /* 影を少し強調 */
 }
 
-.btn-sm { padding: 5px 10px; font-size: 12px; } /* 表格里的小按钮 */
+.btn-sm { padding: 5px 10px; font-size: 12px; } /* テーブル用小型ボタン */
 
-/* --- 🎨 莫兰迪色系 (低饱和度 / Earthy Tones) --- */
+/* --- カラーパレット設定 (低彩度) --- */
 
-/* Primary (日誌/记录): 雾霾蓝 / 钢青色 */
+/* Primary: ブルーグレー */
 .btn-primary { background-color: #607d8b; } 
 
-/* Success (保存/新增): 抹茶绿 / 鼠尾草绿 */
+/* Success: グリーン */
 .btn-success { background-color: #66bb6a; } 
 
-/* Warning (编辑/更新): 焦糖色 / 姜黄色 */
+/* Warning: オレンジ */
 .btn-warning { background-color: #ffa726; } 
 
-/* Danger (删除/退出): 干玫瑰红 / 砖红 */
+/* Danger: レッド */
 .btn-danger  { background-color: #ef5350; } 
 
-/* Secondary (取消/返回): 暖灰色 */
+/* Secondary: グレー */
 .btn-secondary { background-color: #90a4ae; }
 
 .btn-group { 
@@ -152,18 +152,18 @@ input:focus, select:focus { border-color: #4CAF50; outline: none; }
 }
 
 /* =========================================
-   5. 表格 (Tables) - 清爽化
+   5. テーブル (Tables)
    ========================================= */
 table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 14px; }
 
-/* 表头不再用深色大色块，改用清爽的线条 */
+/* テーブルヘッダーのスタイル */
 th {
     border-bottom: 2px solid #4CAF50;
     color: #2e7d32;
     padding: 10px;
     text-align: left;
     font-weight: bold;
-    background-color: transparent; /* 去掉绿色背景 */
+    background-color: transparent; /* 背景色を透明に設定 */
 }
 
 td {
@@ -174,28 +174,28 @@ td {
 tr:hover { background-color: #f9f9f9; }
 
 /* =========================================
-   6. 状态标签 & Logo (【重点修改区域】)
+   6. ステータスタグ & ロゴ (Status & Logo)
    ========================================= */
 .status-tag { padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: normal; }
 
-/* 【修改】警示状态：统一使用柔和的红色 (用于下痢、脱皮不全) */
+/* 警告ステータス（下痢・脱皮不全など） */
 .status-bad { 
-    color: #c62828;             /* 深红字 */
-    background-color: #ffebee;  /* 浅粉底 */
-    border: 1px solid #ffcdd2;  /* 浅红边框 */
-    padding: 2px 8px;           /* 确保内边距 */
+    color: #c62828;             /* 文字色：深紅 */
+    background-color: #ffebee;  /* 背景色：薄ピンク */
+    border: 1px solid #ffcdd2;  /* 枠線：薄紅 */
+    padding: 2px 8px;           /* パディング */
     border-radius: 4px;
     font-weight: bold;
-    display: inline-block;      /* 防止文字换行太丑 */
+    display: inline-block;      /* 改行防止 */
 }
 
-/* 【新增】体重警告文字：只变红，不加框 (用于体重数字) */
+/* 体重警告テキスト（赤文字のみ） */
 .text-alert {
     color: #e53935;
     font-weight: bold;
 }
 
-/* 原有的蓝色和紫色标签 (JSP逻辑修改后将不再使用它们，保持代码整洁) */
+/* 旧ステータスタグ（現在は未使用だが保持） */
 .status-shed { color: #1565C0; background-color: #e3f2fd; border: 1px solid #bbdefb; }
 .status-cloudy { color: #6A1B9A; background-color: #f3e5f5; border: 1px solid #e1bee7; }
 
@@ -203,13 +203,13 @@ tr:hover { background-color: #f9f9f9; }
 .logo-header { height: 40px; width: auto; margin-right: 10px; vertical-align: middle; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
 .header-brand { display: flex; align-items: center; }
 
-/* 筛选栏微调 */
+/* フィルターセクションの調整 */
 .filter-section { display: flex; align-items: center; gap: 10px;  padding: 15px; }
 .filter-section form { display: flex; align-items: center; gap: 8px; }
 
 
 /* =========================================
-   7. 登录与注册页专用 (Login & Register Center)
+   7. ログイン・登録ページ (Login & Register)
    ========================================= */
 .login-container {
     width: 90%;          
@@ -234,7 +234,7 @@ tr:hover { background-color: #f9f9f9; }
 }
 
 /* =========================================
-   顶部导航 (Header) - 透明悬浮版
+   ヘッダーナビゲーション (Header)
    ========================================= */
 .header-info {
     display: flex;
@@ -256,56 +256,56 @@ tr:hover { background-color: #f9f9f9; }
 }
 
 /* =========================================
-   8. 日志列表专用样式 (Log List Utilities)
+   8. ログリスト用ユーティリティ (Log List Utilities)
    ========================================= */
 
-/* 体重下降的提示小字 */
+/* 体重減少時の注釈テキスト */
 .weight-diff {
     font-size: 0.8em;
-    margin-left: 4px; /* 和前面数字拉开点距离 */
+    margin-left: 4px; /* 数値との間隔調整 */
 }
 
-/* 备注单元格：字小一点，颜色淡一点 */
+/* メモ欄のスタイル（文字サイズ縮小・色調整） */
 .cell-notes {
     font-size: 0.9em;
     color: #666;
     line-height: 1.4;
 }
 
-/* 操作按钮单元格：居中 */
+/* アクション列：中央揃え */
 .cell-actions {
     text-align: center;
 }
 
-/* 如果之后还有其他列需要居中，可以复用这个 */
+/* 中央揃えユーティリティ */
 .text-center {
     text-align: center;
 }
 
 
 /* =========================================
-   9. 布局微调专用 (Layout Utilities)
+   9. レイアウト調整 (Layout Utilities)
    ========================================= */
 
-/* 头部副标题 (灰色字 + 淡淡的白阴影) */
+/* ヘッダーサブタイトル（グレー文字 + 白影） */
 .header-subtitle {
     margin-top: 5px;
     color: #666;
     text-shadow: 0 1px 2px rgba(255,255,255,0.5);
 }
 
-/* 表格专用卡片：去掉内边距，让表格撑满卡片 */
+/* テーブル用カード（パディング削除） */
 .table-card {
-    padding: 0 !important; /* 强制覆盖默认卡片的 padding */
+    padding: 0 !important; /* デフォルトのパディングを上書き */
     overflow: hidden;
 }
 
-/* 操作列的固定宽度 */
+/* アクション列の固定幅 */
 .col-actions {
     width: 150px;
 }
 
-/* 空状态提示 (当没有日志时显示) */
+/* 空ステータス表示（ログがない場合） */
 .empty-state {
     text-align: center;
     padding: 40px;
