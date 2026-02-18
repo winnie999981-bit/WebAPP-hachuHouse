@@ -3,7 +3,7 @@
 <%@ page import="com.geckolog.model.Pet" %>
 <%@ page import="com.geckolog.model.User" %>
 <%
-    // --- Java 后端逻辑 ---
+    // --- Java バックエンドロジック ---
     User user = (User) session.getAttribute("user");
     List<Pet> petList = (List<Pet>) request.getAttribute("petList");
     
@@ -36,13 +36,13 @@
             align-items: center;
             gap: 12px; 
         }
-        /* 搜索框样式微调 */
+        /* 検索ボックスのスタイル微調整 */
         .search-bar {
             width: 250px;
             transition: all 0.3s;
         }
         .search-bar:focus-within {
-            width: 300px; /* 聚焦时变长一点点，增加交互感 */
+            width: 300px; /* フォーカス時に少し幅を広げ、インタラクティブ感を出す */
         }
     </style>
 </head>
@@ -50,7 +50,7 @@
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState } = React; // 引入 useState 用于管理搜索状态
+        const { useState } = React; // 検索ステート管理用のuseStateをインポート
         const { Table, Button, Typography, Space, Tooltip, theme, ConfigProvider, Modal, Avatar, Layout, Input } = antd;
         const { 
             PlusOutlined, EditOutlined, ReadOutlined, DeleteOutlined, 
@@ -61,7 +61,7 @@
         const { Header, Content } = Layout;
 
         // =================================================================
-        // 🌟 核心数据桥梁 (The Bridge) 
+        // 🌟 コアデータブリッジ (The Bridge) 
         // =================================================================
         const currentUser = "<%= username %>";
         
@@ -91,17 +91,17 @@
         ];
 
         // =================================================================
-        // React 组件
+        // React コンポーネント
         // =================================================================
         const PetListApp = () => {
             const { token } = theme.useToken();
-            const [searchText, setSearchText] = useState(''); // 🔎 搜索状态
+            const [searchText, setSearchText] = useState(''); // 🔎 検索ステート
 
-            // 1. 删除逻辑 (修复名字显示)
+            // 1. 削除ロジック（名前表示の修正）
             const handleDelete = (petId, petName) => {
                 Modal.confirm({
                     title: '削除の確認',
-                    // 这里的 content 现在应该能正确读取到传进来的 petName
+                    // ここのcontentは渡されたpetNameを正しく読み取れる
                     content: (
                         <div>
                            本当に「<span style={{fontWeight: 'bold', color: '#ff4d4f'}}>{petName}</span>」を削除しますか？<br/>
@@ -117,15 +117,15 @@
                 });
             };
 
-            // 2. 搜索逻辑 (核心过滤)
-            // 根据输入的文字，过滤 petData 数组
+            // 2. 検索ロジック（フィルタリング処理）
+            // 入力された文字に基づいてpetData配列をフィルタリング
             const filteredData = petData.filter(pet => {
-                if (!searchText) return true; // 没搜东西就显示全部
-                // 将名字转为小写比较，实现模糊搜索
+                if (!searchText) return true; // 検索入力がない場合はすべて表示
+                // 名前を小文字に変換して比較し、あいまい検索を実現
                 return pet.name.toLowerCase().includes(searchText.toLowerCase());
             });
 
-            // 3. 表格列定义
+            // 3. テーブル列定義
             const columns = [
                 {
                     title: '', 
@@ -177,7 +177,7 @@
                                 </a>
                             </Tooltip>
                             <Tooltip title="削除">
-                                {/* 将整个 record 对象的数据传给删除函数，确保拿到名字 */}
+                                {/* 名前を確実に取得するため、recordオブジェクト全体を削除関数に渡す */}
                                 <a onClick={() => handleDelete(record.id, record.name)} style={{ color: '#ff4d4f' }}>
                                     <DeleteOutlined style={{ fontSize: '18px' }} />
                                 </a>
@@ -222,17 +222,17 @@
                     {/* Content */}
                     <Content style={{ padding: '100px 20px 50px', maxWidth: '1000px', width: '100%', margin: '0 auto' }}>
                         
-                        {/* 🌟 顶部工具栏：标题 + 搜索 + 新增按钮 */}
+                        {/* 🌟 トップツールバー：タイトル + 検索 + 新規作成ボタン */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 15 }}>
                             <Title level={2} style={{ margin: 0 }}>うちの子一覧</Title>
                             
                             <Space size="middle">
-                                {/* 🔎 搜索框 (Filled 样式) */}
+                                {/* 🔎 検索ボックス (Filledスタイル) */}
                                 <Input.Search 
                                     placeholder="名前で検索..." 
                                     variant="filled"
                                     allowClear 
-                                    onChange={(e) => setSearchText(e.target.value)} // 实时搜索
+                                    onChange={(e) => setSearchText(e.target.value)} // リアルタイム検索
                                     className="search-bar"
                                 />
                                 
@@ -251,8 +251,8 @@
                         {/* Table */}
                         <Table 
                             columns={columns} 
-                            dataSource={filteredData}  /* 🌟 使用过滤后的数据 */
-                            pagination={{ pageSize: 10 }} /* 🌟 自动分页：每页10条 */
+                            dataSource={filteredData}  /* 🌟 フィルタリング後のデータを使用 */
+                            pagination={{ pageSize: 10 }} /* 🌟 自動ページネーション：1ページ10件 */
                             style={{ 
                                 background: '#fff', 
                                 borderRadius: 8, 

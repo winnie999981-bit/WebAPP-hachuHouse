@@ -1,7 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%
     String error = (String) request.getAttribute("error");
-    // 防止 null 和特殊字符破坏 JS 结构
+    // nullや特殊文字によるJS構造の破壊を防止するためエスケープ処理
     String jsErrorMsg = (error != null) ? error.replace("'", "\\'").replace("\n", " ") : "";
 %>
 <!DOCTYPE html>
@@ -72,17 +72,17 @@
                     {contextHolder}
                     
                     <Card 
-                        /* 🌟 视觉差别 1: 加上蓝色的顶部边框，一眼就能区分 */
+                        /* 視覚的な差別化 1: 上部に青いボーダーを追加し、ログイン画面と一目で区別できるようにする */
                         style={{ 
                             width: 400, 
-                            boxShadow: '0 8px 24px rgba(0,0,0,0.12)', /* 阴影稍微重一点，更突出 */
+                            boxShadow: '0 8px 24px rgba(0,0,0,0.12)', /* 影を少し濃くして、より際立たせる */
                             borderTop: '4px solid #1677ff' 
                         }}
                         bordered={false}
                     >
                         <Space direction="vertical" size="large" style={{ width: '100%' }}>
                             <div style={{ textAlign: 'center', marginBottom: 10 }}>
-                                {/* 🌟 文案已修改 */}
+                                {/* 文言を修正済み */}
                                 <Title level={3} style={{ margin: 0 }}>新規登録</Title>
                                 <span style={{ color: '#888' }}>ペットの健康管理を始めましょう</span>
                             </div>
@@ -113,7 +113,7 @@
                                 onClick={handleRegister}
                                 className="login-form-button"
                             >
-                                {/* 🌟 按钮文案也统一 */}
+                                {/* ボタンの文言も統一 */}
                                 新規登録
                             </Button>
 
@@ -132,10 +132,10 @@
             <ConfigProvider
                 theme={{
                     token: { 
-                        /* 🌟 视觉差别 2: 
-                           这里使用了 Ant Design 标志性的蓝色 (#1677ff)
-                           与登录页的绿色形成鲜明对比，
-                           用户一看蓝色就知道是"填表/新建"状态。
+                        /* 視覚的な差別化 2: 
+                           Ant Designの特徴的な青色（#1677ff）を使用。
+                           ログインページの緑色と明確な対比を持たせ、
+                           ユーザーが「入力/新規作成」状態であることを直感的に認識できるようにする。
                         */
                         colorPrimary: '#1677ff', 
                         borderRadius: 6 

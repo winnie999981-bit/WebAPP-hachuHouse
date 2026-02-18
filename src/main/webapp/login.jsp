@@ -1,8 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%
-    // 获取后端传来的错误信息（如果有）
+    // バックエンドからのエラーメッセージを取得（存在する場合）
     String error = (String) request.getAttribute("error");
-    // 如果 error 不为空，说明刚刚登录失败了
+    // errorが空でない場合、直前のログイン試行が失敗したと判定
     boolean hasError = (error != null && !error.isEmpty());
 %>
 <!DOCTYPE html>
@@ -34,42 +34,42 @@
     <script type="text/babel">
         const { useState } = React;
         const { Input, Button, Card, ConfigProvider, theme, Space, Alert, Typography } = antd;
-        const { UserOutlined, LockOutlined, LoginOutlined } = window.icons; // 获取图标
+        const { UserOutlined, LockOutlined, LoginOutlined } = window.icons; // アイコンの取得
         const { Title } = Typography;
 
-        // 获取 JSP 传过来的错误状态
+        // JSPから渡されたエラーステータスを取得
         const initialErrorState = <%= hasError %>; 
         const errorMessage = "<%= hasError ? error : "" %>";
 
         const LoginApp = () => {
-            // 定义状态
+            // ステート（状態）の定義
             const [username, setUsername] = useState('');
             const [password, setPassword] = useState('');
             const [isError, setIsError] = useState(initialErrorState);
 
-            // 点击登录按钮时的处理
+            // ログインボタン押下時の処理
             const handleLogin = () => {
                 if (!username || !password) {
-                    // 如果没填完，自己先报错，不麻烦后端
+                    // 入力が不完全な場合、フロントエンド側でエラーを表示（サーバーへのリクエストを送信しない）
                     setIsError(true);
                     return;
                 }
 
-                // --- Form Bridge 核心逻辑 ---
-                // 1. 找到隐藏的 HTML 表单
+                // --- フォームブリッジ（Form Bridge）のコアロジック ---
+                // 1. 隠しHTMLフォーム要素を取得
                 const hiddenForm = document.getElementById('hiddenLoginForm');
                 const hiddenUser = document.getElementById('hiddenUsername');
                 const hiddenPass = document.getElementById('hiddenPassword');
 
-                // 2. 把 React 的值填进去
+                // 2. Reactのステート値を隠しフォームにセット
                 hiddenUser.value = username;
                 hiddenPass.value = password;
 
-                // 3. 提交表单 (就像普通 JSP 一样提交)
+                // 3. フォームを送信（通常のJSPと同様の送信処理）
                 hiddenForm.submit();
             };
 
-            // 当用户开始重新输入时，去掉红框
+            // ユーザーが再入力を開始した際、エラー表示（赤い枠）を解除
             const handleInputChange = (setter) => (e) => {
                 setter(e.target.value);
                 if (isError) setIsError(false);
@@ -88,40 +88,40 @@
                                 <span style={{ color: '#888' }}>爬虫類・両生類健康管理システム</span>
                             </div>
 
-                            {/* 如果有后端报错，显示一个警告条 */}
+                            {/* バックエンドエラーがある場合、アラートを表示 */}
                             {isError && errorMessage && (
                                 <Alert message={errorMessage} type="error" showIcon />
                             )}
 
                             <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-                                {/* 用户名输入框 */}
+                                {/* ユーザー名入力フィールド */}
                                 <Input 
                                     size="large"
                                     placeholder="ユーザー名"
                                     prefix={<UserOutlined style={{ color: 'rgba(0,0,0,.25)' }} />}
                                     value={username}
                                     onChange={handleInputChange(setUsername)}
-                                    status={isError ? "error" : ""} // 你的红框需求实现！
+                                    status={isError ? "error" : ""} // エラーステータスに応じて入力枠を赤く表示
                                 />
 
-                                {/* 密码输入框 */}
+                                {/* パスワード入力フィールド */}
                                 <Input.Password
                                     size="large"
                                     placeholder="パスワード"
                                     prefix={<LockOutlined style={{ color: 'rgba(0,0,0,.25)' }} />}
                                     value={password}
                                     onChange={handleInputChange(setPassword)}
-                                    status={isError ? "error" : ""} // 红框实现
-                                    onPressEnter={handleLogin} // 按回车也能登录
+                                    status={isError ? "error" : ""} // エラーステータスに応じて入力枠を赤く表示
+                                    onPressEnter={handleLogin} // Enterキー押下時にもログイン処理を実行
                                 />
                             </Space>
 
-                            {/* 登录按钮 */}
+                            {/* ログインボタン */}
                             <Button 
                                 type="primary" 
                                 block 
                                 size="large" 
-                                icon={<LoginOutlined />} // 你的登录图标
+                                icon={<LoginOutlined />} // ログインアイコン
                                 onClick={handleLogin}
                                 className="login-form-button"
                             >
@@ -144,7 +144,7 @@
             <ConfigProvider
                 theme={{
                     token: {
-                        colorPrimary: '#52c41a', // 这里我用了绿色(Green)，符合"爬虫/自然"的主题
+                        colorPrimary: '#52c41a', // テーマカラー：爬虫類・自然をイメージした緑色（Green）を設定
                         borderRadius: 6,
                     },
                 }}
